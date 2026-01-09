@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Combinar 3 códigos (isolados via iframes e sobreposição)</title>
+  <style>
+    /* Layout base */
+    :root { --header-h:56px; }
+    html,body { height:100%; margin:0; font-family:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:#eef2ff; }
+    .page {
+      min-height:100%;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:28px;
+      box-sizing:border-box;
+    }
+    .panel {
+      width:100%;
+      max-width:1100px;
+    }
+    .card {
+      background: #fff;
+      border-radius:12px;
+      padding:18px;
+      box-shadow:0 14px 40px rgba(15,23,42,.12);
+    }
+
+    /* Layers (overlays) com iframes isolados */
+    .layer {
+      position:fixed;
+      inset:0;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:flex-start;
+      padding:18px;
+      box-sizing:border-box;
+      pointer-events:none;
+      opacity:0;
+      transform: translateY(8px);
+      transition:opacity .28s ease, transform .28s ease;
+    }
+    .layer.visible {
+      pointer-events:auto;
+      opacity:1;
+      transform: translateY(0);
+    }
+
+    .layer .content {
+      width:100%;
+      max-width:1100px;
+      height: calc(100% - 32px);
+      background: #fff;
+      border-radius:12px;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      box-shadow: 0 20px 60px rgba(2,6,23,.18);
+    }
+
+    .layer header {
+      height:var(--header-h);
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:8px 12px;
+      background:linear-gradient(90deg, #f8fafc, #eef2ff);
+      border-bottom:1px solid rgba(2,6,23,.06);
+      flex:0 0 var(--header-h);
+    }
+
+    .nav-btn {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:40px;
+      height:40px;
+      border-radius:8px;
+      border:0;
+      background:#eef2ff;
+      cursor:pointer;
+      font-size:18px;
+    }
+    .title { font-weight:700; font-size:16px; color:#0f172a; }
+
+    .actions { margin-left:auto; display:flex; gap:8px; align-items:center; }
+
+    .actions button.primary {
+      background:#2563eb;
+      color:white;
+      border:0;
+      padding:8px 12px;
+      border-radius:8px;
+      cursor:pointer;
+    }
+
+    .iframe-full {
+      flex:1 1 auto;
+      width:100%;
+      border:0;
+      display:block;
+      background:transparent;
+    }
+
+    /* botão principal na página */
+    .open-controls { margin-top:12px; display:flex; gap:8px; }
+    button.open { padding:10px 14px; border-radius:8px; border:0; background:#4f46e5; color:white; cursor:pointer; }
+
+    @media (max-width:800px){
+      .page { padding:12px; }
+      .layer .content { border-radius:8px; height: calc(100% - 18px); }
+      header { padding:8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="panel">
+      <div class="card">
+        <h2>Combinar 3 códigos (isolados)</h2>
+        <p>Use os botões abaixo para abrir os códigos 1 → 2 → 3 em camadas sobrepostas. Cada código roda em um iframe isolado para evitar conflitos de CSS/JS.</p>
+        <div class="open-controls">
+          <button class="open" id="open1">Abrir Código 1 (início)</button>
+          <button class="open" id="open2">Abrir Código 2 (sobrepõe 1)</button>
+          <button class="open" id="open3">Abrir Código 3 (sobrepõe 2)</button>
+        </div>
+        <p style="margin-top:10px;font-size:13px;color:#334155">
+          Observações: como cada código está dentro de um iframe, estilos e scripts não interferem entre si. Se quiser que eu ajuste algo (por exemplo abrir já o 1 ao carregar), diga.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Camada 1 -->
+  <div class="layer visible" id="layer1" style="z-index:10;">
+    <div class="content" role="region" aria-label="Código 1">
+      <header>
+        <button class="nav-btn" id="back1" title="Fechar" style="display:none">←</button>
+        <div class="title">Código 1 — Anotações com Lembretes</div>
+        <div class="actions">
+          <button class="primary" id="openLayer2_header">Abrir Código 2</button>
+        </div>
+      </header>
+      <iframe id="iframe1" class="iframe-full" title="Código 1 (isolado)"></iframe>
+    </div>
+  </div>
+
+  <!-- Camada 2 -->
+  <div class="layer" id="layer2" style="z-index:20;">
+    <div class="content" role="region" aria-label="Código 2">
+      <header>
+        <button class="nav-btn" id="back2" title="Voltar">←</button>
+        <div class="title">Código 2 — Análise de Repetidas</div>
+        <div class="actions">
+          <button class="primary" id="openLayer3_header">Abrir Código 3</button>
+        </div>
+      </header>
+      <iframe id="iframe2" class="iframe-full" title="Código 2 (isolado)"></iframe>
+    </div>
+  </div>
+
+  <!-- Camada 3 -->
+  <div class="layer" id="layer3" style="z-index:30;">
+    <div class="content" role="region" aria-label="Código 3">
+      <header>
+        <button class="nav-btn" id="back3" title="Voltar">←</button>
+        <div class="title">Código 3 — Detector de Padrão de Queda</div>
+        <div class="actions"></div>
+      </header>
+      <iframe id="iframe3" class="iframe-full" title="Código 3 (isolado)"></iframe>
+    </div>
+  </div>
+
+  <!-- Templates com os códigos originais (inteiros) -->
+  <!-- Coloquei os 3 códigos originais dentro de templates para inserir nos iframes sem interferência. -->
+  <template id="tpl1">
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Anotações com Lembretes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:'Poppins',Arial,sans-serif;
+  background:#8b7edb;
+}
+.background{
+  position:fixed;
+  inset:0;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,.08) 0px,
+      rgba(255,255,255,.08) 40px,
+      transparent 40px,
+      transparent 80px
+    ),
+    linear-gradient(135deg,#8b7edb,#6f64c9);
+  z-index:-1;
+}
+.app{max-width:600px;margin:40px auto;padding:20px}
+.card{
+  background:#fff;
+  border-radius:22px;
+  padding:26px;
+  box-shadow:0 25px 60px rgba(0,0,0,.25);
+}
+h2{text-align:center;color:#4f46e5;margin-top:0}
+label{font-size:14px;font-weight:500;margin-top:12px;display:block}
+input,textarea{
+  width:100%;
+  padding:10px;
+  margin-top:6px;
+  border-radius:10px;
+  border:1px solid #d1d5db;
+  background:#f9fafb;
+}
+textarea{min-height:90px}
+button{
+  width:100%;
+  background:linear-gradient(135deg,#6366f1,#4f46e5);
+  color:#fff;
+  border:none;
+  border-radius:12px;
+  padding:12px;
+  font-size:15px;
+  font-weight:600;
+  margin-top:12px;
+  cursor:pointer;
+}
+.relogio{text-align:center;font-size:14px;color:#6b7280;margin-bottom:10px}
+.registro{
+  background:#f9fafb;
+  padding:12px;
+  border-radius:12px;
+  margin-top:12px;
+  font-size:13px;
+  border:1px solid #e5e7eb;
+  position:relative;
+}
+.lixeira{position:absolute;top:8px;right:10px;cursor:pointer}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+
+<div class="background"></div>
+
+<!-- LOGIN -->
+<div class="app" id="login">
+  <div class="card">
+    <h2>🔐 Login</h2>
+    <label>Seu nome</label>
+    <input id="usuario">
+    <button onclick="entrar()">Entrar</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app hidden" id="app">
+  <div class="card">
+
+    <h2>📝 Anotações</h2>
+    <div class="relogio" id="relogio"></div>
+
+    <label>Assunto</label>
+    <input id="assunto">
+
+    <label>Observações</label>
+    <textarea id="obs"></textarea>
+
+    <label>Horário do lembrete</label>
+    <input type="time" id="hora">
+
+    <button onclick="salvar()">Salvar anotação</button>
+    <button onclick="pararSom()">🔕 Desativar alerta</button>
+    <button onclick="exportar()">📄 Exportar TXT</button>
+    <button onclick="window.print()">🖨️ Imprimir</button>
+
+    <div id="historico"></div>
+
+  </div>
+</div>
+
+<script>
+let usuarioAtual = "";
+
+/* =======================
+   NOTIFICAÇÃO
+======================= */
+if("Notification" in window && Notification.permission !== "granted"){
+  Notification.requestPermission();
+}
+
+/* =======================
+   RELÓGIO
+======================= */
+setInterval(()=>{
+  const r = document.getElementById("relogio");
+  if(r){
+    r.innerText = "⏰ " + new Date().toLocaleTimeString("pt-BR");
+  }
+},1000);
+
+/* =======================
+   LOGIN
+======================= */
+function entrar(){
+  usuarioAtual = usuario.value.trim();
+  if(!usuarioAtual) return alert("Informe seu nome");
+  login.classList.add("hidden");
+  app.classList.remove("hidden");
+  render();
+}
+
+/* =======================
+   SOM (30s)
+======================= */
+let audioCtx, oscillator, alertaAtivo=false;
+
+function tocarSom(){
+  if(alertaAtivo) return;
+
+  alertaAtivo = true;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  oscillator = audioCtx.createOscillator();
+  oscillator.type = "sine";
+  oscillator.frequency.value = 800;
+  oscillator.connect(audioCtx.destination);
+  oscillator.start();
+
+  setTimeout(pararSom, 30000);
+}
+
+function pararSom(){
+  if(!alertaAtivo) return;
+  oscillator.stop();
+  audioCtx.close();
+  alertaAtivo = false;
+}
+
+/* =======================
+   DESPERTADOR
+======================= */
+setInterval(()=>{
+  if(!usuarioAtual) return;
+
+  const agora = new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  let lista = JSON.parse(localStorage.getItem("notes_"+usuarioAtual)) || [];
+
+  lista.forEach(item=>{
+    if(item.hora === agora && !item.disparado){
+      tocarSom();
+
+      if(Notification.permission === "granted"){
+        new Notification("⏰ Lembrete",{
+          body: `${item.assunto}\n${item.obs || ""}`
+        });
+      }
+
+      item.disparado = true;
+    }
+  });
+
+  localStorage.setItem("notes_"+usuarioAtual, JSON.stringify(lista));
+},60000);
+
+/* =======================
+   SALVAR
+======================= */
+function salvar(){
+  if(!assunto.value.trim()) return alert("Informe o assunto");
+
+  let lista = JSON.parse(localStorage.getItem("notes_"+usuarioAtual)) || [];
+  lista.push({
+    id: Date.now(),
+    assunto: assunto.value,
+    obs: obs.value,
+    hora: hora.value,
+    disparado:false,
+    data: new Date().toLocaleString("pt-BR")
+  });
+
+  localStorage.setItem("notes_"+usuarioAtual, JSON.stringify(lista));
+  assunto.value=""; obs.value=""; hora.value="";
+  render();
+}
+
+/* =======================
+   APAGAR
+======================= */
+function apagar(id){
+  let lista = JSON.parse(localStorage.getItem("notes_"+usuarioAtual)) || [];
+  lista = lista.filter(i=>i.id!==id);
+  localStorage.setItem("notes_"+usuarioAtual, JSON.stringify(lista));
+  render();
+}
+
+/* =======================
+   HISTÓRICO
+======================= */
+function render(){
+  historico.innerHTML="<h3>📚 Histórico</h3>";
+  let lista = JSON.parse(localStorage.getItem("notes_"+usuarioAtual)) || [];
+  lista.slice().reverse().forEach(i=>{
+    historico.innerHTML+=`
+      <div class="registro">
+        <span class="lixeira" onclick="apagar(${i.id})">🗑️</span>
+        <strong>${i.assunto}</strong><br>
+        ${i.obs || ""}<br>
+        ${i.hora ? "⏰ "+i.hora : ""}<br>
+        ${i.data}
+      </div>`;
+  });
+}
+
+/* =======================
+   EXPORTAR TXT
+======================= */
+function exportar(){
+  let lista = JSON.parse(localStorage.getItem("notes_"+usuarioAtual)) || [];
+  let txt = `Anotações - ${usuarioAtual}\n\n`;
+  lista.forEach(i=>{
+    txt += `Assunto: ${i.assunto}\nObs: ${i.obs}\nHora: ${i.hora}\nData: ${i.data}\n\n`;
+  });
+
+  const blob = new Blob([txt],{type:"text/plain"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "anotacoes.txt";
+  a.click();
+}
+</script>
+
+</body>
+</html>
+  </template>
+
+  <template id="tpl2">
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Análise de Repetidas e Produção por Técnico</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+body { font-family: Arial, Roboto; background: 	#6A5ACD; margin: 15px; }
+h1,h2 { color: #483D8B; }
+input { margin-bottom: 20px; }
+.card { background: #836FFF; padding: 5px; margin-bottom: 10px; border-left: 5px solid 	#7B68EE; }
+table { width: 100%; border-collapse: collapse; background: 				#FFFFE0; margin-bottom: 10px; }
+th, td { border: 5px solid #ddd; padding: 2px; font-size: 15px; }
+th { background: #836FFF; color: 	#4B0082; }
+.tr-tecnico { background: 	#7B68EE; }
+.tr-tecnico td { font-size: 10px; font-weight: bold; padding: 10px; }
+.tr-cliente { background: 		#7B68EE; }
+.tr-cliente td { font-size: 12px; font-weight: bold; }
+.tr-separador td { border: none; height: 10px; background: transparent; }
+.tr-ranking-ouro { background: 	#ADFF2F; font-weight: bold; }
+.tr-ranking-prata { background: 	#6B8E23; }
+.tr-ranking-bronze { background: #808000; }
+.collapsible { background-color: #483D8B; color: white; cursor: pointer; padding: 20px; width: 100%; border: none; text-align: left; outline: none; font-size: 22px; margin-bottom: 5px; }
+.active, .collapsible:hover { background-color: 			#836FFF; }
+.content { padding: 0 10px; display: none; overflow: hidden; background-color: #4B0082; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<h1>📊 Análise de Repetidas e Produção</h1>
+<input type="file" id="fileInput" accept=".xls,.xlsx">
+<div class="card" id="resumo"></div>
+
+<button type="button" class="collapsible">🔁 Repetidas (Geral)</button>
+<div class="content"><table id="tabelaRepetidas"></table></div>
+
+<button type="button" class="collapsible">👨‍🔧 Produção por Técnico</button>
+<div class="content"><table id="tabelaTecnicos"></table></div>
+
+<button type="button" class="collapsible">📌 Repetidas por Técnico (Detalhado)</button>
+<div class="content"><table id="tabelaRepetidasPorTecnico"></table></div>
+
+<button type="button" class="collapsible">👤 Clientes com Repetidas e Motivos</button>
+<div class="content"><table id="tabelaClientesRepetidas"></table></div><div>
+
+<button type="button" class="collapsible">📊 Ranking Automático de Técnicos</button>
+<div class="content"><table id="tabelaRankingTecnicos"></table></div>
+
+<button type="button" class="collapsible">📊 Influência na Produção por Técnico</button>
+<div class="content"><table id="tabelaInfluenciaTecnicos"></table></div>
+
+<button type="button" class="collapsible">⭐ Pontuação de Ordens por Técnico</button>
+<div class="content"><table id="tabelaPontuacaoTecnicos"></table></div>
+
+<button type="button" class="collapsible">💰 Pontos Líquidos por Técnico</button>
+<div class="content"><table id="tabelaPontuacaoLiquidaTecnicos"></table></div>
+
+<script>
+const COLABORADORES_IGNORADOS = [
+    "JOEL FARIAS DA SILVA","SHAYRA BARBOZA MATOS DE SOUZA","RENATO CARVALHO LACERDA SANTOS",
+    "CRISTIANE ALMEIDA","MAYARA SABIO DA CRUZ","WILLIAM TOZETTO","STHEFANY JASTRSEMBSKIS",
+    "ANA JULIA DE SOUZA SILVA","KAUE GUILHERME GOMES DE SÁ","RAFAEL DA SILVA BARBARA",
+    "YNGRID VITORIA DO NASCIMENTO","ANDRE DE OLIVEIRA","KEIZY REGINA ALMEIDA PAVRET",
+    "PEDRO HENRIQUE DA SILVA RAMOS","THIAGO VITURINO DA SILVA"
+];
+
+const PONTUACAO_ASSUNTOS = {
+    "INSTALAÇÃO DE INTERNET": 3,
+    "INSTALAÇÃO": 3,
+    "REATIVAÇÃO DOS SERVIÇOS": 3,
+    "MUDANÇA DE ENDEREÇO": 3,
+    "RETIRADA": 0.5,
+    "SEM CONEXÃO": 2,
+    "OSCILAÇÃO": 1,
+    "REPARO DE OSCILAÇÃO": 1,
+    "REPARO CRITICO": 1,
+    "SUPORTE DE APP REMOTO": 0.5,
+    "ATIVAÇÃO DE APPS": 0.5,
+    "CABO DE REDE": 1,
+    "CLIENTE ATENUADO": 1,
+    "CONFIGURAÇÃO VOIP": 0.5,
+    "CONTRATAÇÃO VOIP": 0.5,
+    "EXPEDIÇÃO DE CARNÊ": 0.5,
+    "VISITA DA SUPERVISÃO": 1
+};
+
+function colaboradorIgnorado(nome){
+    if(!nome) return true;
+    return COLABORADORES_IGNORADOS.includes(nome.trim().toUpperCase());
+}
+
+function formatarDataExcel(valor){
+    if(!valor) return "";
+    if(typeof valor==="number"){
+        const data = new Date(Math.round((valor-25569)*86400*1000));
+        return data.toLocaleString("pt-BR");
+    }
+    return valor;
+}
+
+document.getElementById("fileInput").addEventListener("change", lerArquivo);
+
+function lerArquivo(e){
+    const reader = new FileReader();
+    reader.onload = function(evt){
+        const data = new Uint8Array(evt.target.result);
+        const wb = XLSX.read(data,{type:"array"});
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const dados = XLSX.utils.sheet_to_json(sheet);
+        processarDados(dados);
+    };
+    reader.readAsArrayBuffer(e.target.files[0]);
+}
+
+function classificarProblema(l){
+    const t = `${l["Tipo"]} ${l["Assunto"]} ${l["Diagnóstico"]}`.toUpperCase();
+    if(t.includes("SEM CONEX")) return "SEM CONEXÃO";
+    if(t.includes("OSCILA")) return "OSCILAÇÃO";
+    if(t.includes("INSTALAÇÃO DE INTERNET")) return "INSTALAÇÃO DE INTERNET";
+    if(t.includes("INSTALA")) return "INSTALAÇÃO";
+    if(t.includes("REATIVA")) return "REATIVAÇÃO DOS SERVIÇOS";
+    if(t.includes("MUDAN")) return "MUDANÇA DE ENDEREÇO";
+    if(t.includes("RETIR")) return "RETIRADA";
+    return l["Assunto"] || "NÃO INFORMADO";
+}
+
+function pontuar(problema){
+    problema = problema.toUpperCase().trim();
+    const assuntosOrdenados = Object.keys(PONTUACAO_ASSUNTOS)
+        .sort((a,b)=>{
+            if(a==="SEM CONEXÃO") return -1;
+            if(b==="SEM CONEXÃO") return 1;
+            return b.length - a.length;
+        });
+
+    for(const assunto of assuntosOrdenados){
+        if(problema.includes(assunto)) return PONTUACAO_ASSUNTOS[assunto];
+    }
+    return 0;
+}
+
+function processarDados(dados){
+    const clientes={}, tecnicos={}, repetidas=[], contagemAssuntos={}, pontosTecnico={};
+
+    dados.forEach(l=>{
+        const tecnico = l["Colaborador"];
+        if(colaboradorIgnorado(tecnico)) return;
+
+        const cliente = l["Cliente"];
+        const problema = classificarProblema(l);
+        const data = new Date(formatarDataExcel(l["Abertura"]));
+
+        contagemAssuntos[problema]=(contagemAssuntos[problema]||0)+1;
+
+        if(!clientes[cliente]) clientes[cliente]=[];
+        clientes[cliente].push({cliente, tecnico, data, problema, abertura:l["Abertura"]});
+
+        if(!tecnicos[tecnico]) tecnicos[tecnico]={total:0,repetidas:0,clientes:new Set()};
+        tecnicos[tecnico].total++;
+        tecnicos[tecnico].clientes.add(cliente);
+
+        if(!pontosTecnico[tecnico]) pontosTecnico[tecnico]={ordens:[], total:0};
+        const pontos = pontuar(problema);
+        pontosTecnico[tecnico].ordens.push({cliente, problema, pontos});
+        pontosTecnico[tecnico].total+=pontos;
+    });
+
+    Object.keys(clientes).forEach(c=>{
+        const a=clientes[c].sort((x,y)=>x.data-y.data);
+        for(let i=1;i<a.length;i++){
+            const ant=a[i-1], atu=a[i];
+            const ehRepetida=(ant.problema===atu.problema)||(ant.problema==="INSTALAÇÃO" && atu.problema==="SEM CONEXÃO");
+            if(ehRepetida){
+                tecnicos[ant.tecnico].repetidas++;
+                repetidas.push({
+                    cliente:c, tecnico:ant.tecnico, problema:ant.problema,
+                    primeiraVisita:formatarDataExcel(ant.abertura),
+                    segundaVisita:formatarDataExcel(atu.abertura)
+                });
+            }
+        }
+    });
+
+    const totalAtendimentos = dados.length;
+    const totalRepetidas = repetidas.length;
+
+    let listaAssuntosHtml="";
+    Object.keys(contagemAssuntos).sort().forEach(a=>{
+        listaAssuntosHtml+=`- ${a}: ${contagemAssuntos[a]}<br>`;
+    });
+
+    document.getElementById("resumo").innerHTML=`
+        <b>Total de atendimentos analisados:</b> ${totalAtendimentos}<br>
+        <b>Total de repetidas:</b> ${totalRepetidas}<br>
+        <b>Detalhamento por tipo de atendimento:</b><br>${listaAssuntosHtml}
+    `;
+
+    // Gera todas as tabelas
+    gerarTabelaRepetidas(repetidas);
+    gerarTabelaTecnicos(tecnicos);
+    gerarTabelaRepetidasPorTecnico(repetidas);
+    gerarTabelaClientesRepetidas(repetidas);
+    gerarRankingTecnicos(tecnicos);
+    gerarInfluenciaTecnicos(tecnicos,totalAtendimentos,totalRepetidas);
+    gerarTabelaPontuacaoTecnicos(pontosTecnico);
+    gerarTabelaPontuacaoLiquida(tecnicos,pontosTecnico,repetidas);
+}
+
+// --- Funções de geração de tabelas (mantidas) ---
+function gerarTabelaRepetidas(lista){
+    let h=`<tr><th>Cliente</th><th>Técnico</th><th>Problema</th><th>1ª Visita</th><th>2ª Visita</th></tr>`;
+    lista.forEach(r=>{h+=`<tr><td>${r.cliente}</td><td>${r.tecnico}</td><td>${r.problema}</td><td>${r.primeiraVisita}</td><td>${r.segundaVisita}</td></tr>`});
+    document.getElementById("tabelaRepetidas").innerHTML=h;
+}
+function gerarTabelaTecnicos(t){ let h=`<tr><th>Técnico</th><th>Total</th><th>Clientes</th><th>Repetidas</th></tr>`; Object.keys(t).forEach(k=>{h+=`<tr><td>${k}</td><td>${t[k].total}</td><td>${t[k].clientes.size}</td><td>${t[k].repetidas}</td></tr>`}); document.getElementById("tabelaTecnicos").innerHTML=h; }
+function gerarTabelaRepetidasPorTecnico(lista){ const g={}; lista.forEach(r=>{if(!g[r.tecnico]) g[r.tecnico]=[]; g[r.tecnico].push(r);}); let h=`<tr><th>Cliente</th><th>Problema</th><th>1ª Visita</th><th>2ª Visita</th></tr>`; Object.keys(g).forEach(t=>{ h+=`<tr class="tr-tecnico"><td colspan="4">👨‍🔧 Técnico: ${t}</td></tr>`; g[t].forEach(r=>{h+=`<tr><td>${r.cliente}</td><td>${r.problema}</td><td>${r.primeiraVisita}</td><td>${r.segundaVisita}</td></tr>`}); h+=`<tr class="tr-separador"><td colspan="4"></td></tr>`}); document.getElementById("tabelaRepetidasPorTecnico").innerHTML=h; }
+function gerarTabelaClientesRepetidas(lista){ const c={}; lista.forEach(r=>{ if(!c[r.cliente]) c[r.cliente]={total:0,motivos:new Set(),eventos:[]}; c[r.cliente].total++; c[r.cliente].motivos.add(r.problema); c[r.cliente].eventos.push(r);}); let h=`<tr><th>Cliente</th><th>Total</th><th>Motivos</th><th>Detalhes</th></tr>`; Object.keys(c).forEach(cli=>{ const x=c[cli]; h+=`<tr class="tr-cliente"><td>${cli}</td><td>${x.total}</td><td>${[...x.motivos].join(", ")}</td><td></td></tr>`; x.eventos.forEach(e=>{h+=`<tr><td colspan="2"></td><td>${e.problema}</td><td>Técnico: <b>${e.tecnico}</b><br>1ª: ${e.primeiraVisita}<br>2ª: ${e.segundaVisita}</td></tr>`}); h+=`<tr class="tr-separador"><td colspan="4"></td></tr>`}); document.getElementById("tabelaClientesRepetidas").innerHTML=h; }
+function gerarRankingTecnicos(tecnicos){ const lista = Object.keys(tecnicos).map(nome=>({ tecnico:nome, total:tecnicos[nome].total, repetidas:tecnicos[nome].repetidas, clientes:tecnicos[nome].clientes.size })); lista.sort((a,b)=>{ if(a.repetidas!==b.repetidas) return a.repetidas-b.repetidas; return b.total-a.total;}); let html=`<tr><th>Posição</th><th>Técnico</th><th>Total Ordens</th><th>Clientes</th><th>Repetidas</th><th>% Repetidas / Total</th></tr>`; lista.forEach((t,index)=>{ const percentual=t.total>0?((t.repetidas/t.total)*100).toFixed(1)+"%":"0%"; let classe=""; if(index===0) classe="tr-ranking-ouro"; if(index===1) classe="tr-ranking-prata"; if(index===2) classe="tr-ranking-bronze"; html+=`<tr class="${classe}"><td>${index+1}º</td><td>${t.tecnico}</td><td>${t.total}</td><td>${t.clientes}</td><td>${t.repetidas}</td><td>${percentual}</td></tr>`}); document.getElementById("tabelaRankingTecnicos").innerHTML=html; }
+function gerarInfluenciaTecnicos(tecnicos,totalGeral,totalRepetidas){ let html=`<tr><th>Técnnico</th><th>Total Ordens</th><th>Total Repetidas</th><th>% de Influência na Produção</th><th>% de Repetidas no Total</th></tr>`; Object.keys(tecnicos).forEach(t=>{ const totalTec=tecnicos[t].total, repTec=tecnicos[t].repetidas; const percInfluencia=((totalTec/totalGeral)*100).toFixed(1)+"%"; const percRepetidas=totalRepetidas>0?((repTec/totalRepetidas)*100).toFixed(1)+"%":"0%"; html+=`<tr><td>${t}</td><td>${totalTec}</td><td>${repTec}</td><td>${percInfluencia}</td><td>${percRepetidas}</td></tr>`}); html+=`<tr style="font-weight:bold;background:#d1ecf1;"><td>Total Geral</td><td>${totalGeral}</td><td>${totalRepetidas}</td><td>100%</td><td>100%</td></tr>`; document.getElementById("tabelaInfluenciaTecnicos").innerHTML=html; }
+function gerarTabelaPontuacaoTecnicos(pontosTecnico){ let html=`<tr><th>Técnnico</th><th>Detalhamento</th><th>Total de Pontos</th></tr>`; Object.keys(pontosTecnico).forEach(t=>{ html+=`<tr class="tr-tecnico"><td colspan="3">⭐ Técnico: ${t}</td></tr>`; pontosTecnico[t].ordens.forEach(o=>{ html+=`<tr><td></td><td>${o.cliente} – ${o.problema}</td><td>${o.pontos}</td></tr>`}); html+=`<tr style="font-weight:bold;background:#e8f5e9;"><td colspan="2">TOTAL FINAL</td><td>${pontosTecnico[t].total}</td></tr>`; html+=`<tr class="tr-separador"><td colspan="3"></td></tr>`}); document.getElementById("tabelaPontuacaoTecnicos").innerHTML=html; }
+
+// --- Nova tabela 8: Pontos Líquidos ---
+function gerarTabelaPontuacaoLiquida(tecnicos,pontosTecnico,repetidas){
+    let html=`<tr><th>Técnico</th><th>Total Pontos</th><th>Repetidas</th><th>Desconto (Repetidas)</th><th>Pontos Líquidos</th></tr>`;
+
+    const repetidasMap = {};
+    repetidas.forEach(r=>{
+        const key = `${r.tecnico}||${r.cliente}||${r.problema}`;
+        if(!repetidasMap[key]) repetidasMap[key] = 0;
+        repetidasMap[key]++;
+    });
+
+    Object.keys(tecnicos).forEach(t=>{
+        const ordens = pontosTecnico[t]?.ordens || [];
+        let total = 0;
+        let desconto = 0;
+
+        ordens.forEach(o=>{
+            total += o.pontos;
+            const key = `${t}||${o.cliente}||${o.problema}`;
+            if(repetidasMap[key] && repetidasMap[key] > 0){
+                desconto += o.pontos;
+                repetidasMap[key]--;
+            }
+        });
+
+        const liquido = total - desconto;
+        const totalRepetidas = tecnicos[t].repetidas || 0;
+
+        html+=`<tr><td>${t}</td><td>${total}</td><td>${totalRepetidas}</td><td>${desconto}</td><td>${liquido}</td></tr>`;
+    });
+
+    document.getElementById("tabelaPontuacaoLiquidaTecnicos").innerHTML=html;
+}
+
+// --- Script para colapsar todas as tabelas (fechadas por padrão) ---
+const coll = document.getElementsByClassName("collapsible");
+for(let i=0;i<coll.length;i++){
+    coll[i].addEventListener("click", function(){
+        this.classList.toggle("active");
+        const content = this.nextElementSibling;
+        if(content.style.display === "block"){ content.style.display = "none"; }
+        else{ content.style.display = "block"; }
+    });
+}
+</script>
+
+</body>
+</html>
+  </template>
+
+  <template id="tpl3">
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Detector de Padrão de Queda de Conexão</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+body { font-family: Arial; background:#f8fafc; padding:20px }
+table { width:100%; border-collapse:collapse; margin-top:15px }
+th, td { border:1px solid #ccc; padding:6px; vertical-align:middle }
+th { background:#e2e8f0 }
+.success { color:green; font-weight:bold }
+.alert { color:red; font-weight:bold }
+a { color:#1d4ed8; text-decoration:none }
+a:hover { text-decoration:underline }
+
+.copy-btn {
+  margin-left:6px;
+  padding:2px 6px;
+  font-size:12px;
+  cursor:pointer;
+  border:1px solid #94a3b8;
+  background:#e2e8f0;
+  border-radius:4px;
+}
+.copy-btn:hover { background:#cbd5e1 }
+</style>
+</head>
+
+<body>
+
+<h2>📊 Detector de Padrão de Queda de Conexão</h2>
+<input type="file" id="fileInput" accept=".xlsx,.csv">
+<div id="resultado"></div>
+
+<script>
+document.getElementById("fileInput").addEventListener("change", e => {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const wb = XLSX.read(ev.target.result, { type:"array" });
+    const sh = wb.Sheets[wb.SheetNames[0]];
+    analisar(XLSX.utils.sheet_to_json(sh, { defval:"" }));
+  };
+  reader.readAsArrayBuffer(e.target.files[0]);
+});
+
+function copiarTexto(texto, botao){
+  navigator.clipboard.writeText(texto).then(()=>{
+    const original = botao.innerText;
+    botao.innerText = "✔ Copiado";
+    setTimeout(()=>botao.innerText = original, 1200);
+  });
+}
+
+function analisar(dados){
+  const div = document.getElementById("resultado");
+  div.innerHTML = "";
+
+  const grupos = {};
+
+  dados.forEach(l => {
+    const cliente = l["Cliente"]?.trim();
+    const olt = l["Transmissor"]?.trim();
+    const caixa = l["Caixa de atendimento"]?.trim();
+    let rawData = l["Última conexão final"];
+
+    if (!cliente || !olt || !caixa || !rawData) return;
+
+    let data;
+    if (typeof rawData === "number") {
+      if (rawData <= 1) return;
+      const d = XLSX.SSF.parse_date_code(rawData);
+      data = new Date(d.y, d.m - 1, d.d, d.H, d.M, d.S);
+    } else {
+      data = new Date(rawData.replace(/\./g, ":"));
+      if (isNaN(data)) return;
+    }
+
+    const endereco = l["Endereco"]
+      ? `${l["Endereco"]} ${l["Numero"] || ""} - ${l["Bairro"] || ""}`
+      : "Sem facilidade";
+
+    const chave = `${olt} | ${caixa}`;
+    if (!grupos[chave]) grupos[chave] = [];
+    grupos[chave].push({ cliente, data, olt, caixa, endereco });
+  });
+
+  const resultado = [];
+  const limiteMin = 15;
+  const minimoClientes = 2;
+
+  for (const chave in grupos) {
+    const lista = grupos[chave].sort((a,b)=>a.data-b.data);
+
+    for (let i=0; i<lista.length; i++) {
+      const bloco=[lista[i]];
+      for (let j=i+1; j<lista.length; j++) {
+        const diff = (lista[j].data - lista[i].data)/60000;
+        if (diff <= limiteMin) bloco.push(lista[j]);
+      }
+      if (bloco.length >= minimoClientes) {
+        resultado.push({ olt:lista[i].olt, caixa:lista[i].caixa, clientes:bloco });
+        break;
+      }
+    }
+  }
+
+  if (!resultado.length) {
+    div.innerHTML = "<p class='alert'>⚠️ Nenhum padrão detectado.</p>";
+    return;
+  }
+
+  div.innerHTML = `<p class="success">✅ ${resultado.length} padrões detectados</p>`;
+
+  resultado.forEach(g => {
+    let html = `
+      <h3>
+        📡 OLT: ${g.olt} |
+        📦 Caixa: ${g.caixa}
+        <button class="copy-btn"
+          onclick="copiarTexto('${g.caixa.replace(/'/g,"\\'")}', this)">
+          📋 Copiar Caixa
+        </button>
+      </h3>
+
+      <table>
+      <tr>
+        <th>Cliente</th>
+        <th>Endereço do Cliente</th>
+        <th>Última Conexão</th>
+      </tr>
+    `;
+
+    g.clientes.forEach(c => {
+      html += `
+        <tr>
+          <td>
+            ${c.cliente}
+            <button class="copy-btn"
+              onclick="copiarTexto('${c.cliente.replace(/'/g,"\\'")}', this)">
+              📋 Copiar
+            </button>
+          </td>
+          <td>
+            <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.endereco)}" target="_blank">
+              📍 ${c.endereco}
+            </a>
+          </td>
+          <td>${c.data.toLocaleString()}</td>
+        </tr>
+      `;
+    });
+
+    html += "</table>";
+    div.innerHTML += html;
+  });
+}
+</script>
+
+</body>
+</html>
+  </template>
+
+  <script>
+    // Insere o conteúdo dos templates dentro dos iframes (srcdoc)
+    function mountIframe(iframeId, tplId){
+      const iframe = document.getElementById(iframeId);
+      const tpl = document.getElementById(tplId);
+      // usa srcdoc (inserção direta de HTML)
+      iframe.srcdoc = tpl.innerHTML;
+    }
+
+    mountIframe('iframe1','tpl1');
+    mountIframe('iframe2','tpl2');
+    mountIframe('iframe3','tpl3');
+
+    // Lógica de empilhamento / histórico
+    const layers = {
+      1: document.getElementById('layer1'),
+      2: document.getElementById('layer2'),
+      3: document.getElementById('layer3'),
+    };
+    let stack = [1];
+
+    function showLayer(n){
+      if(stack[stack.length-1] === n) return;
+      layers[n].classList.add('visible');
+      stack.push(n);
+      updateBackButtons();
+    }
+
+    function hideTopLayer(){
+      if(stack.length <= 1) return;
+      const top = stack.pop();
+      layers[top].classList.remove('visible');
+      updateBackButtons();
+    }
+
+    function updateBackButtons(){
+      // back1 stays hidden (base), back2/back3 visible somente quando estão no topo
+      document.getElementById('back2').style.display = (stack[stack.length-1]===2)?'inline-flex':'none';
+      document.getElementById('back3').style.display = (stack[stack.length-1]===3)?'inline-flex':'none';
+      // back1 hidden because layer1 is the base inside this layout
+      document.getElementById('back1').style.display = 'none';
+    }
+
+    // Botões fora/inside headers
+    document.getElementById('open1').addEventListener('click', ()=> { showLayer(1); });
+    document.getElementById('open2').addEventListener('click', ()=> { showLayer(2); });
+    document.getElementById('open3').addEventListener('click', ()=> { showLayer(3); });
+
+    document.getElementById('openLayer2_header').addEventListener('click', ()=> showLayer(2));
+    document.getElementById('openLayer3_header').addEventListener('click', ()=> showLayer(3));
+
+    document.getElementById('back2').addEventListener('click', hideTopLayer);
+    document.getElementById('back3').addEventListener('click', hideTopLayer);
+
+    // Inicia com camada 1 visível
+    updateBackButtons();
+
+    // Acessibilidade / foco: quando uma camada abrir, tenta focar o primeiro input interno do iframe
+    function focusFirstInputInTop(){
+      const top = stack[stack.length-1];
+      const iframe = document.getElementById('iframe'+top);
+      if(!iframe) return;
+      try {
+        const doc = iframe.contentDocument || iframe.contentWindow.document;
+        const first = doc.querySelector('input,textarea,button,select');
+        if(first) first.focus();
+      } catch(e){
+        // cross-origin não esperado aqui; silencioso
+      }
+    }
+
+    // sempre que abrir uma camada, tenta focar
+    const origShow = showLayer;
+    showLayer = function(n){
+      origShow(n);
+      setTimeout(focusFirstInputInTop, 220);
+    };
+  </script>
+</body>
+</html>
